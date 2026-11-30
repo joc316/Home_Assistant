@@ -34,7 +34,7 @@ blueprint:
               options:
               - label: Initial press
                 value: initial_press
-              - label: Short press
+              - label: Single press
                 value: single_press
               - label: Long press
                 value: long_press
@@ -58,7 +58,7 @@ blueprint:
               options:
               - label: Initial press
                 value: initial_press
-              - label: Short press
+              - label: Single press
                 value: single_press
               - label: Long press
                 value: long_press
@@ -82,7 +82,7 @@ blueprint:
               options:
               - label: Initial press
                 value: initial_press
-              - label: Short press
+              - label: Single press
                 value: single_press
               - label: Long press
                 value: long_press
@@ -110,7 +110,7 @@ blueprint:
               options:
               - label: Initial press
                 value: initial_press
-              - label: Short press
+              - label: Single press
                 value: single_press
               - label: Long press
                 value: long_press
@@ -134,7 +134,7 @@ blueprint:
               options:
               - label: Initial press
                 value: initial_press
-              - label: Short press
+              - label: Single press
                 value: single_press
               - label: Long press
                 value: long_press
@@ -158,7 +158,7 @@ blueprint:
               options:
               - label: Initial press
                 value: initial_press
-              - label: Short press
+              - label: Single press
                 value: single_press
               - label: Long press
                 value: long_press
