@@ -28,14 +28,14 @@ blueprint:
               reorder: false
         on_button_press_type:
           name: On Button (Primary) Press Type
-          default: single_press
+          default: short_press
           selector:
             select:
               options:
               - label: Initial press
                 value: initial_press
-              - label: Single press
-                value: single_press
+              - label: Short press
+                value: short_press
               - label: Long press
                 value: long_press
               - label: Multi press 1
@@ -52,14 +52,14 @@ blueprint:
               reorder: false
         on_button_2_press_type:
           name: On Button 2 Press Type
-          default: single_press
+          default: short_press
           selector:
             select:
               options:
               - label: Initial press
                 value: initial_press
-              - label: Single press
-                value: single_press
+              - label: Short press
+                value: short_press
               - label: Long press
                 value: long_press
               - label: Multi press 1
@@ -76,14 +76,14 @@ blueprint:
               reorder: false
         on_button_3_press_type:
           name: On Button 3 Press Type
-          default: single_press
+          default: short_press
           selector:
             select:
               options:
               - label: Initial press
                 value: initial_press
-              - label: Single press
-                value: single_press
+              - label: Short press
+                value: short_press
               - label: Long press
                 value: long_press
               - label: Multi press 1
@@ -104,14 +104,14 @@ blueprint:
               reorder: false
         off_button_press_type:
           name: Off Button (Primary) Press Type
-          default: single_press
+          default: short_press
           selector:
             select:
               options:
               - label: Initial press
                 value: initial_press
-              - label: Single press
-                value: single_press
+              - label: Short press
+                value: short_press
               - label: Long press
                 value: long_press
               - label: Multi press 1
@@ -128,14 +128,14 @@ blueprint:
               reorder: false
         off_button_2_press_type:
           name: Off Button 2 Press Type
-          default: single_press
+          default: short_press
           selector:
             select:
               options:
               - label: Initial press
                 value: initial_press
-              - label: Single press
-                value: single_press
+              - label: Short press
+                value: short_press
               - label: Long press
                 value: long_press
               - label: Multi press 1
@@ -152,14 +152,14 @@ blueprint:
               reorder: false
         off_button_3_press_type:
           name: Off Button 3 Press Type
-          default: single_press
+          default: short_press
           selector:
             select:
               options:
               - label: Initial press
                 value: initial_press
-              - label: Single press
-                value: single_press
+              - label: Short press
+                value: short_press
               - label: Long press
                 value: long_press
               - label: Multi press 1
