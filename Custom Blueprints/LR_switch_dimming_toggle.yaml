@@ -1,5 +1,5 @@
 blueprint:
-  name: Toggle-Selected Light Groups with Button Dimming
+  name: Toggle-Selected Light Groups with Button Dimming Feature 1
   description: >-
     Use two buttons to choose which light group is active, then use separate
     brighten and dim buttons to adjust that group by a configurable percentage.
