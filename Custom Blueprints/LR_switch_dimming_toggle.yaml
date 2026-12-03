@@ -1,0 +1,172 @@
+blueprint:
+  name: Toggle-Selected Light Groups with Button Dimming
+  description: >-
+    Use two buttons to choose which light group is active, then use separate
+    brighten and dim buttons to adjust that group by a configurable percentage.
+    The input_boolean is off (0) for Target 1 and on (1) for Target 2.
+  domain: automation
+  source_url: https://github.com/joc316/Home_Assistant/blob/main/Custom%20Blueprints/LR_switch_dimming_toggle.yaml
+  author: joc
+  input:
+    target_selector:
+      name: Toggle and Light Groups
+      input:
+        target_toggle:
+          name: Target Selection Toggle
+          description: Input boolean; off selects Target 1 and on selects Target 2.
+          selector:
+            entity:
+              domain:
+                - input_boolean
+        target_1_lights:
+          name: Target 1 Lights
+          description: Select the light entities controlled when the toggle is off.
+          selector:
+            target:
+              entity:
+                domain:
+                  - light
+        target_2_lights:
+          name: Target 2 Lights
+          description: Select the light entities controlled when the toggle is on.
+          selector:
+            target:
+              entity:
+                domain:
+                  - light
+        dim_step:
+          name: Brightness Step
+          description: Brightness adjustment for each press, as a percentage.
+          default: 10
+          selector:
+            number:
+              min: 1
+              max: 100
+              step: 1
+              unit_of_measurement: "%"
+              mode: slider
+    button_inputs:
+      name: Button Inputs
+      input:
+        target_1_button:
+          name: Toggle to Target 1 Button
+          description: Button that turns the target selection toggle off (0).
+          selector:
+            entity:
+              domain:
+                - event
+        target_2_button:
+          name: Toggle to Target 2 Button
+          description: Button that turns the target selection toggle on (1).
+          selector:
+            entity:
+              domain:
+                - event
+        brighten_button:
+          name: Brighten Light Button
+          description: Button that brightens the currently selected light group.
+          selector:
+            entity:
+              domain:
+                - event
+        dim_button:
+          name: Dim Light Button
+          description: Button that dims the currently selected light group.
+          selector:
+            entity:
+              domain:
+                - event
+
+mode: queued
+max: 10
+max_exceeded: warning
+
+triggers:
+  - trigger: state
+    entity_id: !input target_1_button
+    id: target_1
+  - trigger: state
+    entity_id: !input target_2_button
+    id: target_2
+  - trigger: state
+    entity_id: !input brighten_button
+    id: brighten
+  - trigger: state
+    entity_id: !input dim_button
+    id: dim
+
+actions:
+  - variables:
+      brightness_step: !input dim_step
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: target_1
+          - condition: template
+            value_template: "{{ trigger.to_state.attributes.event_type == 'initial_press' }}"
+        sequence:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: !input target_toggle
+      - conditions:
+          - condition: trigger
+            id: target_2
+          - condition: template
+            value_template: "{{ trigger.to_state.attributes.event_type == 'initial_press' }}"
+        sequence:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: !input target_toggle
+      - conditions:
+          - condition: trigger
+            id: brighten
+          - condition: template
+            value_template: "{{ trigger.to_state.attributes.event_type == 'initial_press' }}"
+          - condition: state
+            entity_id: !input target_toggle
+            state: "off"
+        sequence:
+          - action: light.turn_on
+            target: !input target_1_lights
+            data:
+              brightness_step_pct: "{{ brightness_step | int }}"
+      - conditions:
+          - condition: trigger
+            id: dim
+          - condition: template
+            value_template: "{{ trigger.to_state.attributes.event_type == 'initial_press' }}"
+          - condition: state
+            entity_id: !input target_toggle
+            state: "off"
+        sequence:
+          - action: light.turn_on
+            target: !input target_1_lights
+            data:
+              brightness_step_pct: "{{ 0 - (brightness_step | int) }}"
+      - conditions:
+          - condition: trigger
+            id: brighten
+          - condition: template
+            value_template: "{{ trigger.to_state.attributes.event_type == 'initial_press' }}"
+          - condition: state
+            entity_id: !input target_toggle
+            state: "on"
+        sequence:
+          - action: light.turn_on
+            target: !input target_2_lights
+            data:
+              brightness_step_pct: "{{ brightness_step | int }}"
+      - conditions:
+          - condition: trigger
+            id: dim
+          - condition: template
+            value_template: "{{ trigger.to_state.attributes.event_type == 'initial_press' }}"
+          - condition: state
+            entity_id: !input target_toggle
+            state: "on"
+        sequence:
+          - action: light.turn_on
+            target: !input target_2_lights
+            data:
+              brightness_step_pct: "{{ 0 - (brightness_step | int) }}"
+    default: []
