@@ -1,8 +1,9 @@
 blueprint:
-  name: Toggle-Selected Light Groups with Button Dimming
+  name: Toggle-Selected Light Groups with Button Dimming Feature 1
   description: >-
     Use two buttons to choose which light group is active, then use separate
     brighten and dim buttons to adjust that group by a configurable percentage.
+    Dimming will not lower lights below the configured minimum brightness.
     The input_boolean is off (0) for Target 1 and on (1) for Target 2.
   domain: automation
   source_url: https://github.com/joc316/Home_Assistant/blob/main/Custom%20Blueprints/LR_switch_dimming_toggle.yaml
@@ -38,6 +39,17 @@ blueprint:
           name: Brightness Step
           description: Brightness adjustment for each press, as a percentage.
           default: 10
+          selector:
+            number:
+              min: 1
+              max: 100
+              step: 1
+              unit_of_measurement: "%"
+              mode: slider
+        minimum_brightness:
+          name: Minimum Brightness
+          description: Lights will not be dimmed below this brightness percentage.
+          default: 5
           selector:
             number:
               min: 1
@@ -98,6 +110,7 @@ triggers:
 actions:
   - variables:
       brightness_step: !input dim_step
+      minimum_brightness: !input minimum_brightness
   - choose:
       - conditions:
           - condition: trigger
@@ -139,10 +152,22 @@ actions:
             entity_id: !input target_toggle
             state: "off"
         sequence:
-          - action: light.turn_on
-            target: !input target_1_lights
-            data:
-              brightness_step_pct: "{{ 0 - (brightness_step | int) }}"
+          - variables:
+              active_light_target: !input target_1_lights
+          - repeat:
+              for_each: >-
+                {{ expand(active_light_target.entity_id)
+                   | map(attribute='entity_id') | list }}
+              sequence:
+                - action: light.turn_on
+                  target:
+                    entity_id: "{{ repeat.item }}"
+                  data:
+                    brightness_pct: >-
+                      {% set current_pct =
+                        state_attr(repeat.item, 'brightness') | float(0) / 255 * 100 %}
+                      {{ [minimum_brightness | int, current_pct - (brightness_step | float(0))]
+                         | max | round(0) | int }}
       - conditions:
           - condition: trigger
             id: brighten
@@ -165,8 +190,20 @@ actions:
             entity_id: !input target_toggle
             state: "on"
         sequence:
-          - action: light.turn_on
-            target: !input target_2_lights
-            data:
-              brightness_step_pct: "{{ 0 - (brightness_step | int) }}"
+          - variables:
+              active_light_target: !input target_2_lights
+          - repeat:
+              for_each: >-
+                {{ expand(active_light_target.entity_id)
+                   | map(attribute='entity_id') | list }}
+              sequence:
+                - action: light.turn_on
+                  target:
+                    entity_id: "{{ repeat.item }}"
+                  data:
+                    brightness_pct: >-
+                      {% set current_pct =
+                        state_attr(repeat.item, 'brightness') | float(0) / 255 * 100 %}
+                      {{ [minimum_brightness | int, current_pct - (brightness_step | float(0))]
+                         | max | round(0) | int }}
     default: []
